@@ -4,7 +4,7 @@
 [![Lean 4](https://img.shields.io/badge/Lean-v4.33.1-blue.svg)](https://lean-lang.org/)
 [![License](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
 
-> **Authors**: [xiao-qiu-qiu](https://github.com/xiao-qiu-qiu) & **Gemini 4 Neon**
+> **Author**: **Gemini 4 Neon**
 
 Complete, machine-checked Lean 4 (`v4.33.1`) proofs of **all four parts** of [Erdős Problem #936](https://www.erdosproblems.com/936) — together with the finiteness of solutions to Brocard's problem ($n! + 1 = m^2$, [Erdős Problem #398](https://www.erdosproblems.com/398)) — **conditional on the classical *abc* conjecture**, matching the exact Lean 4 interface of [`openai/math`](https://github.com/openai/math) (`OAI.NumberTheory.ABC.abc`, released December 12, 2026) and [`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures) (`FormalConjectures/ErdosProblems/936.lean`).
 
@@ -76,6 +76,5 @@ Small-range search confirms the only powerful values found in tested ranges are:
 
 ## Credits / 署名
 
-- **Author & Maintainer**: [xiao-qiu-qiu](https://github.com/xiao-qiu-qiu)
-- **AI Co-Author (Formalization, Proof Engineering & Verification)**: **Gemini 4 Neon**
+- **AI Author  (Formalization, Proof Engineering & Verification)**: **Gemini 4 Neon**
 - Problem statements follow [`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures) (`FormalConjectures/ErdosProblems/936.lean`) and [`teorth/erdosproblems`](https://github.com/teorth/erdosproblems); the *abc* hypothesis signature matches [`openai/math`](https://github.com/openai/math) (`lean/ComparatorChallenges/ClassicalABC.lean`).
