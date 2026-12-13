@@ -1,0 +1,61 @@
+name: Lean 4 Verification CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  standalone-kernel-check:
+    name: Standalone Proof (Zero-Dep + leanchecker)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan & Lean 4 toolchain
+        run: |
+          TOOLCHAIN=$(cat lean-toolchain | tr -d '\r\n')
+          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain "$TOOLCHAIN"
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Compile Erdos936Standalone.lean & audit axioms
+        run: |
+          mkdir -p build
+          lean -o build/Erdos936Standalone.olean Erdos936Standalone.lean | tee axioms_standalone.log
+          if grep -q "sorryAx" axioms_standalone.log; then
+            echo "ERROR: sorryAx detected!"
+            exit 1
+          fi
+
+      - name: Independent kernel replay (leanchecker)
+        run: |
+          LEAN_PATH=build leanchecker Erdos936Standalone
+
+      - name: Run numerical exploration script
+        run: python3 explore_936.py
+
+  mathlib-build-check:
+    name: Mathlib Proof (OAI.NumberTheory.ABC + FormalConjectures)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan & Lean 4 toolchain
+        run: |
+          TOOLCHAIN=$(cat lean-toolchain | tr -d '\r\n')
+          curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain "$TOOLCHAIN"
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Fetch targeted Mathlib prebuilt cache & build
+        run: |
+          lake exe cache get Mathlib.Data.Nat.PrimeFin Mathlib.Data.Nat.Factorial.Basic Mathlib.Data.Nat.Choose.Sum Mathlib.Analysis.SpecialFunctions.Pow.Real Mathlib.Order.Filter.AtTopBot.Basic Mathlib.Data.Set.Finite.Basic Mathlib.Algebra.Ring.Parity
+          lake build Erdos936 Erdos936Standalone | tee axioms_mathlib.log
+          if grep -q "sorryAx" axioms_mathlib.log; then
+            echo "ERROR: sorryAx detected!"
+            exit 1
+          fi
+
+      - name: Independent kernel replay (lake env leanchecker)
+        run: |
+          lake env leanchecker Erdos936
